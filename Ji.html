@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Princess Day!</title>
+    <!-- 1. Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. Load a beautiful script font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 3. Apply the custom fonts */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-script {
+            font-family: 'Dancing Script', cursive;
+        }
+        
+        /* 4. Style for the animated gradient background */
+        .animated-gradient {
+            background: linear-gradient(-45deg, #fbc2eb, #a6c1ee, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* 5. Canvas for confetti */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none; /* Allows clicking through the canvas */
+        }
+    </style>
+</head>
+<body class="animated-gradient min-h-screen flex items-center justify-center p-4">
+
+    <!-- Canvas for confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Main Card -->
+    <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-2xl p-8 max-w-lg w-full text-center relative z-20 transform transition-all duration-500 scale-100" id="main-card">
+        
+        <h2 class="text-3xl md:text-4xl text-gray-700 font-script mb-4">
+            To My "Pasandida Aurat"
+        </h2>
+        
+        <!-- Crown Icon -->
+        <div class="text-7xl mb-4 text-yellow-500">
+            👑
+        </div>
+        
+        <h1 class="text-4xl md:text-5xl font-bold text-pink-600 font-script mb-6">
+            Happy Princess Day!
+        </h1>
+        
+        <p class="text-lg text-gray-800 mb-8">
+            On this day, and every single day, you deserve to be celebrated. 
+            You are royalty in my eyes. Thank you for bringing so much joy and light into my life.
+        </p>
+        
+        <button id="open-modal-btn" class="w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 ease-in-out">
+            A Royal Decree Just For You
+        </button>
+        
+    </div>
+
+    <!-- Modal (The Surprise) -->
+    <div id="modal" class="fixed inset-0 bg-black/50 backdrop-blur-md flex items-center justify-center p-4 z-50 opacity-0 pointer-events-none transition-opacity duration-300">
+        
+        <div id="modal-content" class="bg-white rounded-2xl shadow-2xl p-8 max-w-lg w-full text-center relative transform scale-90 transition-transform duration-300">
+            <h2 class="text-4xl font-bold text-purple-700 font-script mb-6">
+                A Royal Proclamation
+            </h2>
+            
+            <p class="text-lg text-gray-800 mb-6">
+                By official decree (of my heart), you are hereby and forever declared:
+            </p>
+            
+            <p class="text-2xl font-bold text-pink-600 mb-8">
+                The Most Wonderful, Amazing, and Beloved Woman in the Entire World.
+            </p>
+            
+            <p class="text-lg text-gray-700 mb-8">
+                You deserve all the happiness, love, and pampering.
+                <br>
+                With all my love.
+            </p>
+            
+            <button id="close-modal-btn" class="bg-gray-300 text-gray-800 font-bold py-2 px-6 rounded-lg hover:bg-gray-400 transition-all duration-300">
+                Close
+            </button>
+        </div>
+        
+    </div>
+
+    <script>
+        // --- Modal Logic ---
+        const openBtn = document.getElementById('open-modal-btn');
+        const closeBtn = document.getElementById('close-modal-btn');
+        const modal = document.getElementById('modal');
+        const modalContent = document.getElementById('modal-content');
+        const mainCard = document.getElementById('main-card');
+
+        openBtn.addEventListener('click', () => {
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modalContent.classList.remove('scale-90');
+            mainCard.classList.add('scale-90'); // Optional: shrink card in background
+            triggerConfettiBurst(); // Trigger confetti!
+        });
+
+        closeBtn.addEventListener('click', () => {
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modalContent.classList.add('scale-90');
+            mainCard.classList.remove('scale-90');
+        });
+
+        // --- Confetti Logic ---
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confettiParticles = [];
+        const confettiColors = ['#fbc2eb', '#a6c1ee', '#f093fb', '#f5576c', '#ffd700', '#ffffff'];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Confetti {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height - canvas.height; // Start above screen
+                this.size = Math.random() * 10 + 5;
+                this.color = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+                this.speed = Math.random() * 5 + 2;
+                this.gravity = 0.5;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 2 - 1;
+            }
+
+            update() {
+                this.y += this.speed;
+                this.speed += this.gravity;
+                this.x += Math.sin(this.y * 0.1) * 2; // Gentle sway
+                this.rotation += this.rotationSpeed;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180);
+                ctx.fillStyle = this.color;
+                ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+                ctx.restore();
+            }
+        }
+
+        function triggerConfettiBurst() {
+            for (let i = 0; i < 200; i++) { // Burst of 200 particles
+                const particle = new Confetti();
+                // Start burst from the center
+                particle.x = canvas.width / 2; 
+                particle.y = canvas.height / 2;
+                // Give it random upward and outward velocity
+                particle.speed = Math.random() * -15 - 5; // Upward force
+                particle.gravity = 0.3;
+                particle.sway = Math.random() * 4 - 2;
+                particle.update = function() { // Custom update for burst
+                    this.y += this.speed;
+                    this.speed += this.gravity;
+                    this.x += this.sway;
+                    this.rotation += this.rotationSpeed;
+                    
+                    if (this.speed > 0) this.sway = Math.sin(this.y * 0.1) * 2; // Normal sway after apex
+                }
+                confettiParticles.push(particle);
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            confettiParticles.forEach((particle, index) => {
+                particle.update();
+                particle.draw();
+                
+                // Remove particles that are off-screen
+                if (particle.y > canvas.height + 20) {
+                    confettiParticles.splice(index, 1);
+                }
+            });
+
+            // Add new particles continuously (slower)
+            if (Math.random() > 0.95 && confettiParticles.length < 300) {
+                confettiParticles.push(new Confetti());
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        animate(); // Start the continuous gentle fall
+    </script>
+
+</body>
+</html>
+
